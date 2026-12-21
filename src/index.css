@@ -1,0 +1,99 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-canvas: #F7F7F8;
+  --color-surface: #FFFFFF;
+  --color-ink: #111113;
+  --color-muted: #5A5A62;
+  --color-line: #E4E4E7;
+  --color-accent: #2563EB;
+  --color-accent-hover: #1D4ED8;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+@keyframes marquee-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 36s linear infinite;
+  will-change: transform;
+}
+
+.marquee-wrapper:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .resume-print-overlay,
+  .resume-print-card,
+  .resume-print-body,
+  .resume-print-body * {
+    visibility: visible;
+  }
+  .resume-print-overlay {
+    position: static;
+    background: #FFFFFF;
+    padding: 0;
+  }
+  .resume-print-card {
+    max-width: 100%;
+    max-height: none;
+    border: none;
+    border-radius: 0;
+    overflow: visible;
+  }
+  .resume-print-hide {
+    display: none;
+  }
+  .resume-print-body {
+    overflow: visible;
+    padding: 0;
+  }
+}
