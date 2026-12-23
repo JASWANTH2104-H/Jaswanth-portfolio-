@@ -6,6 +6,7 @@ const NAV_LINKS = [
   { label: 'Skills', href: '#skills' },
   { label: 'Education', href: '#education' },
   { label: 'Notes', href: '#notes' },
+  { label: 'Docs', href: '#docs' },
 ];
 
 export function Header() {

@@ -1,6 +1,13 @@
-import { useEffect } from 'react';
-import { X, Printer } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { X, Printer, FileText, Download, Loader2, Check } from 'lucide-react';
 import { EDUCATION, PROJECTS, CORE_COURSEWORK, CONTACT_INFO } from '../data/portfolioData';
+import {
+  buildResumeDocxBlob,
+  buildResumeHtml,
+  buildResumeText,
+  downloadTextFile,
+  triggerBlobDownload,
+} from '../utils/fileExport';
 
 interface ResumeModalProps {
   open: boolean;
@@ -8,6 +15,28 @@ interface ResumeModalProps {
 }
 
 export function ResumeModal({ open, onClose }: ResumeModalProps) {
+  const [downloadingFormat, setDownloadingFormat] = useState<'docx' | 'txt' | 'html' | null>(null);
+  const [downloadedFormat, setDownloadedFormat] = useState<'docx' | 'txt' | 'html' | null>(null);
+
+  const handleDownloadResume = async (format: 'docx' | 'txt' | 'html') => {
+    setDownloadingFormat(format);
+    setDownloadedFormat(null);
+    try {
+      if (format === 'docx') {
+        const blob = await buildResumeDocxBlob();
+        triggerBlobDownload(blob, 'Jaswanth_Seemala_Resume.docx');
+      } else if (format === 'txt') {
+        downloadTextFile(buildResumeText(), 'Jaswanth_Seemala_Resume.txt', 'text/plain;charset=utf-8');
+      } else {
+        downloadTextFile(buildResumeHtml(), 'Jaswanth_Seemala_Resume.html', 'text/html;charset=utf-8');
+      }
+      setDownloadedFormat(format);
+      setTimeout(() => setDownloadedFormat(null), 2500);
+    } finally {
+      setDownloadingFormat(null);
+    }
+  };
+
   useEffect(() => {
     if (!open) return;
     const prevOverflow = document.body.style.overflow;
@@ -41,6 +70,17 @@ export function ResumeModal({ open, onClose }: ResumeModalProps) {
           <div className="flex items-center gap-2">
             <button
               type="button"
+              onClick={() => {
+                onClose();
+                document.getElementById('docs')?.scrollIntoView({ behavior: 'smooth' });
+              }}
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#2563EB] border border-blue-200 bg-blue-50/50 rounded-lg hover:bg-blue-50 transition-colors whitespace-nowrap"
+            >
+              <FileText className="w-3.5 h-3.5" aria-hidden="true" />
+              Save to Google Docs
+            </button>
+            <button
+              type="button"
               onClick={() => window.print()}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-zinc-800 border border-zinc-200 rounded-lg hover:bg-zinc-50 transition-colors whitespace-nowrap"
             >
@@ -54,6 +94,57 @@ export function ResumeModal({ open, onClose }: ResumeModalProps) {
               className="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-zinc-100 text-zinc-800 hover:bg-zinc-950 hover:text-white transition-colors"
             >
               <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+
+        {/* Direct File Download Bar */}
+        <div className="resume-print-hide px-6 sm:px-8 py-3 bg-[#F7F7F8] border-b border-zinc-200 flex flex-wrap items-center justify-between gap-2.5 shrink-0">
+          <span className="text-xs font-medium text-zinc-600 inline-flex items-center gap-1.5">
+            <Download className="w-3.5 h-3.5 text-[#2563EB]" aria-hidden="true" />
+            Download as file:
+          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              disabled={downloadingFormat !== null}
+              onClick={() => void handleDownloadResume('docx')}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-zinc-950 rounded-lg hover:bg-[#2563EB] disabled:opacity-60 transition-colors"
+            >
+              {downloadingFormat === 'docx' ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+              ) : downloadedFormat === 'docx' ? (
+                <Check className="w-3.5 h-3.5" aria-hidden="true" />
+              ) : (
+                <Download className="w-3.5 h-3.5" aria-hidden="true" />
+              )}
+              Word (.docx)
+            </button>
+            <button
+              type="button"
+              disabled={downloadingFormat !== null}
+              onClick={() => void handleDownloadResume('txt')}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-zinc-800 bg-white border border-zinc-200 rounded-lg hover:border-zinc-400 disabled:opacity-60 transition-colors"
+            >
+              {downloadedFormat === 'txt' ? (
+                <Check className="w-3.5 h-3.5 text-emerald-600" aria-hidden="true" />
+              ) : (
+                <Download className="w-3.5 h-3.5" aria-hidden="true" />
+              )}
+              Text (.txt)
+            </button>
+            <button
+              type="button"
+              disabled={downloadingFormat !== null}
+              onClick={() => void handleDownloadResume('html')}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-zinc-800 bg-white border border-zinc-200 rounded-lg hover:border-zinc-400 disabled:opacity-60 transition-colors"
+            >
+              {downloadedFormat === 'html' ? (
+                <Check className="w-3.5 h-3.5 text-emerald-600" aria-hidden="true" />
+              ) : (
+                <Download className="w-3.5 h-3.5" aria-hidden="true" />
+              )}
+              HTML (.html)
             </button>
           </div>
         </div>

@@ -1,6 +1,8 @@
-import { ArrowDownRight, FileText } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowDownRight, FileText, Download, Loader2 } from 'lucide-react';
 import { HERO_HIGHLIGHTS, HERO_PORTRAIT } from '../data/portfolioData';
 import { SmartImage } from './SmartImage';
+import { buildResumeDocxBlob, triggerBlobDownload } from '../utils/fileExport';
 
 interface HeroProps {
   onOpenResume: () => void;
@@ -16,6 +18,18 @@ const MARQUEE_ITEMS = [
 ];
 
 export function Hero({ onOpenResume }: HeroProps) {
+  const [downloadingCv, setDownloadingCv] = useState(false);
+
+  const handleDownloadCv = async () => {
+    setDownloadingCv(true);
+    try {
+      const blob = await buildResumeDocxBlob();
+      triggerBlobDownload(blob, 'Jaswanth_Seemala_Resume.docx');
+    } finally {
+      setDownloadingCv(false);
+    }
+  };
+
   return (
     <section id="top" className="w-full">
       <div className="max-w-[1280px] mx-auto px-6 lg:px-10 pt-6 pb-8 lg:pt-8 lg:pb-10">
@@ -59,6 +73,20 @@ export function Hero({ onOpenResume }: HeroProps) {
               >
                 <FileText className="w-4 h-4" aria-hidden="true" />
                 View Resume
+              </button>
+
+              <button
+                type="button"
+                disabled={downloadingCv}
+                onClick={() => void handleDownloadCv()}
+                className="inline-flex items-center gap-1.5 px-2 py-2.5 text-sm font-medium text-[#2563EB] hover:text-[#1D4ED8] disabled:opacity-60 transition-colors whitespace-nowrap shrink-0"
+              >
+                {downloadingCv ? (
+                  <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                ) : (
+                  <Download className="w-4 h-4" aria-hidden="true" />
+                )}
+                Download CV (.docx)
               </button>
             </div>
           </div>

@@ -9,6 +9,7 @@ import { Hero } from './components/Hero';
 import { ProjectShowcase } from './components/ProjectShowcase';
 import { CapabilitiesExperience } from './components/CapabilitiesExperience';
 import { WritingSection } from './components/WritingSection';
+import { GoogleDocsSection } from './components/GoogleDocsSection';
 import { ContactSection } from './components/ContactSection';
 import { ProjectModal } from './components/ProjectModal';
 import { LiveDemoModal } from './components/LiveDemoModal';
@@ -68,6 +69,7 @@ export default function App() {
         />
         <CapabilitiesExperience />
         <WritingSection onSelectEssay={setSelectedEssay} />
+        <GoogleDocsSection />
       </main>
 
       <ContactSection preselectedTopic={inquiryTopic} />
