@@ -52,8 +52,8 @@ export const CONTACT_INFO = {
 };
 
 export const HERO_PORTRAIT = {
-  src: '/src/assets/images/jaswanth_pro_headshot_1797862685095.jpg',
-  alt: 'Professional studio headshot of Jaswanth Seemala in a dark navy blazer and slate-grey collared shirt.',
+  src: '/src/assets/images/hero_jaswanth_portrait.png',
+  alt: 'Professional headshot of Jaswanth Seemala in a dark navy suit.',
 };
 
 export const HERO_HIGHLIGHTS = [
